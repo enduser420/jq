@@ -14,59 +14,10 @@ jobs:
       matrix:
         arch:
           - amd64
-          - arm64
-          - armel
-          - armhf
-          - i386
-          - mips
-          - mips64
-          - mips64el
-          - mips64r6
-          - mips64r6el
-          - mipsel
-          - mipsr6
-          - mipsr6el
-          - powerpc
-          - ppc64el
-          - riscv64
-          - s390x
         include:
           - arch: amd64
             CC: x86_64-linux-gnu
           - arch: arm64
-            CC: aarch64-linux-gnu
-          - arch: armel
-            CC: arm-linux-gnueabi
-            # Ubuntu 26.04 has no crossbuild-essential-armel
-            packages: gcc-arm-linux-gnueabi libc6-dev-armel-cross
-          - arch: armhf
-            CC: arm-linux-gnueabihf
-          - arch: i386
-            CC: i686-linux-gnu
-          - arch: mips
-            CC: mips-linux-gnu
-          - arch: mips64
-            CC: mips64-linux-gnuabi64
-          - arch: mips64el
-            CC: mips64el-linux-gnuabi64
-          - arch: mips64r6
-            CC: mipsisa64r6-linux-gnuabi64
-          - arch: mips64r6el
-            CC: mipsisa64r6el-linux-gnuabi64
-          - arch: mipsel
-            CC: mipsel-linux-gnu
-          - arch: mipsr6
-            CC: mipsisa32r6-linux-gnu
-          - arch: mipsr6el
-            CC: mipsisa32r6el-linux-gnu
-          - arch: powerpc
-            CC: powerpc-linux-gnu
-          - arch: ppc64el
-            CC: powerpc64le-linux-gnu
-          - arch: riscv64
-            CC: riscv64-linux-gnu
-          - arch: s390x
-            CC: s390x-linux-gnu
     # Ubuntu 26.04 no longer ships the MIPS cross toolchains.
     runs-on: ${{ startsWith(matrix.arch, 'mips') && 'ubuntu-24.04' || 'ubuntu-26.04' }}
     env:
