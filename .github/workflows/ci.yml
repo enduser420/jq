@@ -193,18 +193,10 @@ jobs:
       matrix:
         arch:
           - amd64
-          - i386
-          - arm64
         include:
           - arch: amd64
             msystem: UCRT64
             os: windows-2022
-          - arch: i386
-            msystem: MINGW32
-            os: windows-2022
-          - arch: arm64
-            msystem: CLANGARM64
-            os: windows-11-arm
     runs-on: ${{ matrix.os }}
     env:
       LDFLAGS: -s
@@ -238,7 +230,7 @@ jobs:
           ./configure \
             --disable-docs \
             --with-oniguruma=builtin \
-            --disable-shared \
+            --enable-shared \
             --enable-static \
             --enable-all-static \
             CFLAGS="-O2 -pthread -fstack-protector-all -Wl,--stack,8388608"
@@ -385,7 +377,7 @@ jobs:
       artifact-metadata: write
       pull-requests: write
     environment: release
-    needs: [linux, macos, windows, dist, docker]
+    needs: [windows]
     if: startsWith(github.ref, 'refs/tags/jq-')
     steps:
       - name: Clone repository
@@ -397,8 +389,6 @@ jobs:
           merge-multiple: true
       - name: Prepare release artifacts
         run: |
-          cp jq-linux-amd64 jq-linux64
-          cp jq-macos-amd64 jq-osx-amd64
           cp jq-windows-amd64.exe jq-win64.exe
       - name: Generate signed attestations
         id: attest
