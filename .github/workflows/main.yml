@@ -1,0 +1,53 @@
+name: Build libjq for Windows
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Prepare git config
+        run: git config --system core.autocrlf false
+        shell: bash
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: msys2/setup-msys2@v2
+        with:
+          update: true
+          msystem: UCRT64
+          install: >-
+            base-devel
+            git
+            autoconf
+            automake
+            libtool
+          pacboy: >-
+            toolchain:p
+      - name: Configure and build
+        run: |
+          autoreconf -fi
+          ./configure \
+            --disable-docs \
+            --with-oniguruma=builtin \
+            --enable-shared \
+            --enable-static \
+            --enable-all-static \
+            CFLAGS="-O2 -pthread -fstack-protector-all -Wl,--stack,8388608"
+          make -j$(nproc)
+      - name: Collect library and headers
+        shell: msys2 {0}
+        run: |
+          mkdir -p dist/lib dist/include
+          find . -name 'libjq.a' -exec cp {} dist/lib/ \;
+          cp src/jq.h dist/include/
+          cp src/jv.h dist/include/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libjq-windows-ucrt64
+          path: dist/
