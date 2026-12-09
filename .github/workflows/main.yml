@@ -28,6 +28,7 @@ jobs:
             libtool
           pacboy: >-
             toolchain:p
+            oniguruma:p
       - name: Configure and build
         shell: msys2 {0}
         run: |
@@ -37,16 +38,25 @@ jobs:
             --with-oniguruma=builtin \
             --enable-shared \
             --enable-static \
-            --enable-all-static \
             CFLAGS="-O2 -pthread -fstack-protector-all -Wl,--stack,8388608"
           make -j$(nproc)
       - name: Collect library and headers
         shell: msys2 {0}
         run: |
-          mkdir -p dist/lib dist/include
+          mkdir -p dist/bin dist/lib dist/include
+
           find . -name 'libjq.a' -exec cp {} dist/lib/ \;
-          cp src/jq.h dist/include/
-          cp src/jv.h dist/include/
+          find . -path '*/.libs/libjq-*.dll' -exec cp {} dist/bin/ \;
+          find . -path '*/.libs/libjq.dll.a' -exec cp {} dist/lib/ \;
+
+          cp src/jq.h src/jv.h dist/include/
+
+          test -n "$(find dist/lib -name 'libjq.a' -print -quit)"
+          test -n "$(find dist/bin -name 'libjq-*.dll' -print -quit)"
+          # mkdir -p dist/lib dist/include
+          # find . -name 'libjq.a' -exec cp {} dist/lib/ \;
+          # cp src/jq.h dist/include/
+          # cp src/jv.h dist/include/
 
       - uses: actions/upload-artifact@v4
         with:
