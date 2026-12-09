@@ -29,6 +29,7 @@ jobs:
           pacboy: >-
             toolchain:p
       - name: Configure and build
+        shell: msys2 {0}
         run: |
           autoreconf -i
           ./configure \
