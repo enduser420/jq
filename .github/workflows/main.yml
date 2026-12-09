@@ -30,7 +30,7 @@ jobs:
             toolchain:p
       - name: Configure and build
         run: |
-          autoreconf -fi
+          autoreconf -i
           ./configure \
             --disable-docs \
             --with-oniguruma=builtin \
