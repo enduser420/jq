@@ -36,24 +36,34 @@ jobs:
           ./configure \
             --disable-docs \
             --with-oniguruma=builtin \
-            --enable-shared \
+            --disable-shared \
             --enable-static \
+            --enable-all-static \
             CFLAGS="-O2 -pthread -fstack-protector-all -Wl,--stack,8388608"
           make -j$(nproc)
       - name: Collect library and headers
         shell: msys2 {0}
         run: |
-          mkdir -p dist/bin dist/lib dist/include
+          mkdir -p dist/lib dist/include
 
           find . -name 'libjq.a' -exec cp {} dist/lib/ \;
-          find . -path '*/.libs/libjq-*.dll' -exec cp {} dist/bin/ \;
-          find . -path '*/.libs/libjq.dll.a' -exec cp {} dist/lib/ \;
-
-          cp /ucrt64/bin/libonig-5.dll dist/bin/
+          find . -name 'libonig.a' -exec cp {} dist/lib/ \;
           cp src/jq.h src/jv.h dist/include/
 
-          test -n "$(find dist/lib -name 'libjq.a' -print -quit)"
-          test -n "$(find dist/bin -name 'libonig-5.dll' -print -quit)"
+          test -f dist/lib/libjq.a
+          test -f dist/lib/libonig.a
+
+          # mkdir -p dist/bin dist/lib dist/include
+
+          # find . -name 'libjq.a' -exec cp {} dist/lib/ \;
+          # find . -path '*/.libs/libjq-*.dll' -exec cp {} dist/bin/ \;
+          # find . -path '*/.libs/libjq.dll.a' -exec cp {} dist/lib/ \;
+
+          # cp /ucrt64/bin/libonig-5.dll dist/bin/
+          # cp src/jq.h src/jv.h dist/include/
+
+          # test -n "$(find dist/lib -name 'libjq.a' -print -quit)"
+          # test -n "$(find dist/bin -name 'libonig-5.dll' -print -quit)"
 
           # mkdir -p dist/bin dist/lib dist/include
 
